@@ -87,5 +87,9 @@ int main() {
 
     write_ppm("render.ppm", width, height, pixels);
     std::cout << "Rendered " << width << "x" << height << " on " << num_threads << " threads -> render.ppm\n";
+#ifdef USE_STB_PNG
+    write_png("render.png", width, height, pixels);
+    std::cout << "Saved PNG -> render.png\n";
+#endif
     return 0;
 }
