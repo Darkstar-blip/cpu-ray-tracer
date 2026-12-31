@@ -1,29 +1,34 @@
+cat << 'EOF' > README.md
 # cpu-ray-tracer
 
-CPU, SIMD-ready C++20 path tracer with BVH acceleration, Lambertian and dielectric materials, multithreaded tile rendering, and PPM/optional PNG output.
+A lightweight, SIMD-ready C++20 CPU path tracer featuring **BVH acceleration**, **Lambertian diffuse** and **dielectric glass** materials, **multithreaded tile-based rendering**, and **PPM/PNG output**.
+
+![Rendered Output](render.png)
 
 ## Features
-- **BVH acceleration** (`src/bvh.hpp`): Longest-axis median split with iterative 64-entry stack traversal.
-- **Materials** (`src/material.hpp`): Lambertian diffuse and dielectric (Schlick reflectance, refraction, total internal reflection).
-- **Multithreaded rendering** (`src/main.cpp`): Atomic work-stealing over `32x32` pixel tiles using `std::thread`.
-- **SIMD-friendly layout** (`src/vec3.hpp`): 16-byte aligned `Vec3` (`alignas(16)`) built with `-march=native` / `/arch:AVX2`.
-- **Image output** (`src/image.hpp`): Binary `P6` PPM output out of the box; optional PNG output via `stb_image_write.h`.
+- **BVH Acceleration (`src/bvh.hpp`):** Constructs an Axis-Aligned Bounding Box (AABB) hierarchy using longest-axis median splits (`std::nth_element`) and performs iterative, stack-based traversal (64-entry stack) to prune non-intersected geometry in $O(\log N)$ expected time per ray.
+- **Physically Inspired Materials (`src/material.hpp`):**
+  - **Lambertian:** Cosine-weighted diffuse scattering using random unit vectors.
+  - **Dielectric:** Glass/refractive material supporting Snell's law refraction, total internal reflection, and Schlick's Fresnel reflectance approximation.
+- **Multithreaded Tile Rendering (`src/main.cpp`):** Divides the framebuffer into `32×32` pixel tiles and distributes work dynamically across `std::thread::hardware_concurrency()` worker threads using lock-free atomic work-stealing (`std::atomic<int>`).
+- **SIMD-Friendly Memory Layout (`src/vec3.hpp`):** Aligns 3D vectors to 16-byte boundaries (`alignas(16) Vec3`) and compiles with `-O3 -march=native -ffast-math` (GCC/Clang) or `/O2 /arch:AVX2` (MSVC) to maximize compiler auto-vectorization.
+- **Dual Image Output (`src/image.hpp`):** Outputs binary `P6` PPM files out of the box and supports direct PNG export via the bundled `src/stb_image_write.h`.
 
-## Requirements
-- CMake 3.16+
-- C++20 compiler (GCC, Clang, or MSVC)
-
-## Build & Run (PPM)
-```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --config Release
-./build/raytracer
-```
-This outputs `render.ppm`.
-
-## Enable Optional PNG Output
-1. Download `stb_image_write.h` from the official `nothings/stb` repository and place it at `src/stb_image_write.h`.
-2. Configure and build with `-DENABLE_PNG=ON`:
+## Project Structure
+```text
+cpu-ray-tracer/
+├── .gitignore
+├── CMakeLists.txt
+├── README.md
+├── render.png
+└── src/
+    ├── bvh.hpp             # AABB, HitRecord, Sphere, and iterative BVH builder/traverser
+    ├── image.hpp           # Binary P6 PPM and optional PNG writers
+    ├── main.cpp            # Scene setup, path-tracing loop, and multithreaded tile scheduler
+    ├── material.hpp        # Lambertian and Dielectric scattering + Schlick reflectance
+    ├── ray.hpp             # Ray origin, direction, and precomputed inverse direction
+    ├── stb_image_write.h   # Bundled single-header PNG writer
+    └── vec3.hpp            # 16-byte aligned Vec3 math & thread-local xorshift RNG
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DENABLE_PNG=ON
 cmake --build build --config Release
