@@ -14,6 +14,15 @@ A lightweight, SIMD-ready C++20 CPU path tracer featuring **BVH acceleration**, 
 - **SIMD-Friendly Memory Layout (`src/vec3.hpp`):** Aligns 3D vectors to 16-byte boundaries (`alignas(16) Vec3`) and compiles with `-O3 -march=native -ffast-math` (GCC/Clang) or `/O2 /arch:AVX2` (MSVC) to maximize compiler auto-vectorization.
 - **Dual Image Output (`src/image.hpp`):** Outputs binary `P6` PPM files out of the box and supports direct PNG export via the bundled `src/stb_image_write.h`.
 
+## Requirements
+- CMake 3.16+
+- C++20 compiler (GCC, Clang, or MSVC)
+- pthreads (automatically linked via Threads::Threads)
+
+## Clone the repository
+git clone [https://github.com/Darkstar-blip/cpu-ray-tracer.git](https://github.com/Darkstar-blip/cpu-ray-tracer.git)
+cd cpu-ray-tracer
+
 ## Project Structure
 ```text
 cpu-ray-tracer/
@@ -35,3 +44,4 @@ cmake --build build --config Release
 ./build/raytracer
 ```
 This outputs both `render.ppm` and `render.png`.
+
